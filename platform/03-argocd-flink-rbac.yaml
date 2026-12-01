@@ -1,0 +1,29 @@
+# "PaaS" adımı: YALNIZCA GEREKİRSE uygulanır (runbook D2.4'teki kontrol "no" derse)
+#
+# Neden: Operator chart'ı flink.apache.org yetkileri olan bir Role açıyor. Kubernetes, bir Role'ü
+# yalnızca o yetkilere zaten sahip olan kimliğe oluşturtur. managed-by etiketinin verdiği yetki
+# Flink CRD'lerini kapsamıyorsa ArgoCD sync'te şu hatayı alır:
+#   "attempting to grant RBAC permissions not currently held"
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: argocd-flink-crs
+  namespace: eda-dev-demo
+rules:
+  - apiGroups: ["flink.apache.org"]
+    resources: ["*"]
+    verbs: ["*"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: argocd-flink-crs
+  namespace: eda-dev-demo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: argocd-flink-crs
+subjects:
+  - kind: ServiceAccount
+    name: eda-argocd-argocd-application-controller
+    namespace: eda-gitops

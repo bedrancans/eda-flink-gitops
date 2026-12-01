@@ -1,0 +1,41 @@
+# CMF: eda-dev-demo ortamı (lab)
+
+# CMF'in Kubernetes yetkisi aldığı namespace'ler: kendi namespace'i + uygulama namespace'i.
+# Demoda ikisi aynı. Dolu olduğu için chart ClusterRole açmaz.
+watchNamespaces:
+  - eda-dev-demo
+
+# Yalnızca lab: broker adları (cp-nodeN.lab.local) DNS'te yok. THY'de bu blok olmaz (FQDN çözülür).
+deploymentOverrides:
+  spec:
+    template:
+      spec:
+        hostAliases:
+          - ip: 10.0.0.140
+            hostnames: [cp-node1.lab.local]
+          - ip: 10.0.0.47
+            hostnames: [cp-node2.lab.local]
+          - ip: 10.0.0.104
+            hostnames: [cp-node3.lab.local]
+
+cmf:
+  database:
+    jdbc:
+      url: 10.0.0.140
+      database: cmfdemo
+      user: cmfdemo
+
+  authentication:
+    config:
+      confluent.metadata.bootstrap.server.urls: https://cp-node1.lab.local:8090,https://cp-node2.lab.local:8090,https://cp-node3.lab.local:8090
+      confluent.metadata.basic.auth.user.info: cp-flink:${CMF_CP_FLINK_PASSWORD}
+
+  authorization:
+    mdsRestConfig:
+      endpoint: https://cp-node1.lab.local:8090
+      authentication:
+        config:
+          confluent.metadata.basic.auth.user.info: cp-flink:${CMF_CP_FLINK_PASSWORD}
+
+  kafka:
+    oauthbearerAllowedUrls: "https://cp-node1.lab.local:8090,https://cp-node2.lab.local:8090,https://cp-node3.lab.local:8090"

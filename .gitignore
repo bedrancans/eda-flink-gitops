@@ -1,0 +1,8 @@
+# Bu repo public: gizli bilgi girmemeli
+*.key
+*.pem
+*.p12
+*.jks
+*.env
+.env*
+secrets/

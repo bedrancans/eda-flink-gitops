@@ -1,0 +1,19 @@
+{
+  "apiVersion": "cmf.confluent.io/v1",
+  "kind": "FlinkApplication",
+  "metadata": { "name": "demo-statemachine" },
+  "spec": {
+    "image": "confluentinc/cp-flink:2.0.1-cp1",
+    "flinkVersion": "v2_0",
+    "serviceAccount": "flink",
+    "flinkConfiguration": { "taskmanager.numberOfTaskSlots": "1" },
+    "jobManager": { "resource": { "cpu": 0.5, "memory": "1024m" } },
+    "taskManager": { "resource": { "cpu": 0.5, "memory": "1024m" } },
+    "job": {
+      "jarURI": "local:///opt/flink/examples/streaming/StateMachineExample.jar",
+      "state": "running",
+      "parallelism": 1,
+      "upgradeMode": "stateless"
+    }
+  }
+}

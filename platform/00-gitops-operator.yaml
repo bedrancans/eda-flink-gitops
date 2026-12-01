@@ -1,0 +1,31 @@
+# "PaaS" adımı: Red Hat OpenShift GitOps operator'ü (OperatorHub)
+# cluster-admin ile bir kez uygulanır. THY'de bu zaten var; demoda biz kuruyoruz.
+# Kanal adını önce kontrol et:
+#   oc get packagemanifest openshift-gitops-operator -n openshift-marketplace \
+#     -o jsonpath='{.status.defaultChannel}{"\n"}{.status.channels[*].name}{"\n"}'
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openshift-gitops-operator
+  labels:
+    openshift.io/cluster-monitoring: "true"
+---
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: openshift-gitops-operator
+  namespace: openshift-gitops-operator
+spec:
+  upgradeStrategy: Default
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: openshift-gitops-operator
+  namespace: openshift-gitops-operator
+spec:
+  channel: latest
+  installPlanApproval: Automatic
+  name: openshift-gitops-operator
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace

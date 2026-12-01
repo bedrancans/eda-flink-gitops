@@ -1,0 +1,31 @@
+# ArgoCD Application: CMF (eda-dev-demo)
+# Ön koşul: eda-dev-demo'da CMF Secret'ları var (Git dışında, elle oluşturulur). Yoksa CMF pod'u açılmaz.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: eda-dev-demo-cmf
+  namespace: eda-gitops
+  # Application silinince oluşturduğu objeleri de silsin (cascade)
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: eda-dev-demo
+  sources:
+    - repoURL: https://packages.confluent.io/helm
+      chart: confluent-manager-for-apache-flink
+      targetRevision: 2.5.0
+      helm:
+        releaseName: cmf
+        valueFiles:
+          - $values/cmf/values-common.yaml
+          - $values/cmf/values-eda-dev-demo.yaml
+    - repoURL: https://github.com/bedrancans/eda-flink-gitops.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: eda-dev-demo
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

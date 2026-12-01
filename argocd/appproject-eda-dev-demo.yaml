@@ -1,0 +1,36 @@
+# ArgoCD AppProject: eda-dev-demo
+# THY'deki hedef model: cluster seviyesinde hiçbir obje yok, yalnızca listelenen namespace türleri.
+# Sync bir türde "not permitted in project" verirse o tür bu listeye eklenir; böylece THY'ye
+# verilecek kesin liste de çıkmış olur.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: eda-dev-demo
+  namespace: eda-gitops
+spec:
+  description: Flink Operator + CMF (demo, THY eda-dev modeli)
+  sourceRepos:
+    - https://packages.confluent.io/helm
+    - https://github.com/bedrancans/eda-flink-gitops.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: eda-dev-demo
+  # Cluster seviyesi: boş (CRD'leri "PaaS" ayrı kurar, webhook kapalı, watchNamespaces dolu)
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ServiceAccount
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: Secret
+    - group: rbac.authorization.k8s.io
+      kind: Role
+    - group: rbac.authorization.k8s.io
+      kind: RoleBinding
+    - group: ""
+      kind: PersistentVolumeClaim

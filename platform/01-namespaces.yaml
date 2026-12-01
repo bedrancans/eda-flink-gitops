@@ -1,0 +1,16 @@
+# "PaaS" adımı: namespace'ler
+# eda-gitops   : bizim ArgoCD instance'ımız (namespace-scoped)
+# eda-dev-demo : operator + CMF + Flink job'ları (THY'deki eda-dev gibi tek namespace)
+#
+# managed-by etiketi: GitOps operator'ü bu namespace'te eda-gitops'taki ArgoCD'ye yetki (Role/RoleBinding) verir.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: eda-gitops
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: eda-dev-demo
+  labels:
+    argocd.argoproj.io/managed-by: eda-gitops

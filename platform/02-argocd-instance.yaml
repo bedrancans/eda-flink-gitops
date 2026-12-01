@@ -1,0 +1,28 @@
+# "PaaS" adımı: namespace-scoped ArgoCD instance'ı
+# openshift-gitops dışındaki bir namespace'te açılan instance yalnızca kendi namespace'ini ve
+# "argocd.argoproj.io/managed-by: eda-gitops" etiketli namespace'leri yönetir; cluster-scope obje kuramaz.
+# Bu, THY'deki kısıtlı (namespace yetkili) modele en yakın kurgu.
+apiVersion: argoproj.io/v1beta1
+kind: ArgoCD
+metadata:
+  name: eda-argocd
+  namespace: eda-gitops
+spec:
+  server:
+    route:
+      enabled: true
+      tls:
+        termination: reencrypt
+        insecureEdgeTerminationPolicy: Redirect
+  controller:
+    resources:
+      requests: {cpu: 250m, memory: 512Mi}
+      limits: {cpu: "1", memory: 1Gi}
+  repo:
+    resources:
+      requests: {cpu: 100m, memory: 256Mi}
+      limits: {cpu: "1", memory: 1Gi}
+  redis:
+    resources:
+      requests: {cpu: 100m, memory: 128Mi}
+      limits: {cpu: 500m, memory: 256Mi}

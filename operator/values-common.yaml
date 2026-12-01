@@ -1,0 +1,12 @@
+# Flink Kubernetes Operator: bütün ortamlarda ortak ayarlar
+# Chart: confluentinc/flink-kubernetes-operator 1.161.1 (operator 1.16.1-cp1)
+
+# Webhook kapalı: cluster-scope ValidatingWebhookConfiguration / MutatingWebhookConfiguration
+# ve cert-manager gerekmesin. CRD şema doğrulaması devam eder; anlamsal kontroller operator'e kayar.
+webhook:
+  create: false
+
+# OpenShift: sabit UID (9999) restricted-v2 SCC'de reddedilir; UID'yi SCC atasın.
+podSecurityContext:
+  runAsUser: null
+  runAsGroup: null

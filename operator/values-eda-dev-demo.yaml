@@ -1,0 +1,4 @@
+# Flink Kubernetes Operator: eda-dev-demo ortamı
+# watchNamespaces dolu olduğu için chart ClusterRole açmaz; Role/RoleBinding'ler yalnızca bu namespace'te.
+watchNamespaces:
+  - eda-dev-demo

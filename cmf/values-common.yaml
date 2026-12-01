@@ -1,0 +1,91 @@
+# CMF (Confluent Manager for Apache Flink): bütün ortamlarda ortak ayarlar
+# Chart: confluentinc/confluent-manager-for-apache-flink 2.5.0
+#
+# Bu dosyada parola yok. Parolalar ortamın Secret'larından gelir (Git dışında, elle oluşturulur):
+#   cmf-postgresql-password, cmf-encryption-key, cmf-mds-truststore, cmf-mds-public-key, cmf-secrets
+
+# Lisans: demo trial ile çalışır. Gerçek ortamda:
+#license:
+#  secretRef: cmf-license
+
+# OpenShift: UID/GID'yi SCC atar (restricted-v2)
+podSecurity:
+  securityContext:
+    fsGroup: null
+    runAsUser: null
+
+encryption:
+  enabled: true
+  key:
+    kubernetesSecretName: cmf-encryption-key
+    kubernetesSecretProperty: encryption-key
+
+# Harici PostgreSQL kullanıldığı için pod içi disk (PVC) açılmaz
+persistence:
+  create: false
+
+extraEnv:
+  - name: CMF_CP_FLINK_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: cmf-secrets
+        key: cp-flink-password
+  - name: CMF_SSL_TRUSTSTORE_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: cmf-secrets
+        key: truststore-password
+
+mountedVolumes:
+  volumes:
+    - name: mds-truststore
+      secret:
+        secretName: cmf-mds-truststore
+    - name: mds-public-key
+      secret:
+        secretName: cmf-mds-public-key
+  volumeMounts:
+    - name: mds-truststore
+      mountPath: /etc/cmf/mds-truststore
+      readOnly: true
+    - name: mds-public-key
+      mountPath: /etc/cmf/mds-public-key
+      readOnly: true
+
+cmf:
+  # Flink SQL kullanılmıyor: derleyici container'ları kapalı (pod 1 CPU / 2 GiB)
+  statementService:
+    sharedCompilers: []
+
+  database:
+    type: jdbc
+    jdbc:
+      engine: postgresql
+      port: 5432
+      options: "sslmode=require"
+      password:
+        kubernetesSecretName: cmf-postgresql-password
+        kubernetesSecretProperty: password
+      # url, database, user: ortam dosyasında
+
+  authentication:
+    type: oauth
+    config:
+      token.issuer: Confluent
+      public.key.path: /etc/cmf/mds-public-key/public.pem
+      confluent.metadata.http.auth.credentials.provider: BASIC
+      confluent.metadata.basic.auth.credentials.provider: USER_INFO
+      confluent.metadata.ssl.truststore.location: /etc/cmf/mds-truststore/truststore.p12
+      confluent.metadata.ssl.truststore.password: ${CMF_SSL_TRUSTSTORE_PASSWORD}
+      # bootstrap.server.urls ve basic.auth.user.info: ortam dosyasında
+
+  authorization:
+    mdsRestConfig:
+      authentication:
+        type: basic
+        config:
+          confluent.metadata.http.auth.credentials.provider: BASIC
+          confluent.metadata.basic.auth.credentials.provider: USER_INFO
+          confluent.metadata.ssl.truststore.location: /etc/cmf/mds-truststore/truststore.p12
+          confluent.metadata.ssl.truststore.password: ${CMF_SSL_TRUSTSTORE_PASSWORD}
+      # endpoint ve basic.auth.user.info: ortam dosyasında
