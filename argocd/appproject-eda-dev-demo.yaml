@@ -17,6 +17,8 @@ spec:
       namespace: eda-dev-demo
   # Cluster seviyesi: boş (CRD'leri "PaaS" ayrı kurar, webhook kapalı, watchNamespaces dolu)
   clusterResourceWhitelist: []
+  # Lab'da ArgoCD'nin yönettiği türlerin TAM listesi (Application .status.resources ile doğrulandı).
+  # Secret'lar Git dışında elle oluşturulur; CMF harici PostgreSQL kullandığı için PVC yok.
   namespaceResourceWhitelist:
     - group: apps
       kind: Deployment
@@ -26,11 +28,7 @@ spec:
       kind: ServiceAccount
     - group: ""
       kind: ConfigMap
-    - group: ""
-      kind: Secret
     - group: rbac.authorization.k8s.io
       kind: Role
     - group: rbac.authorization.k8s.io
       kind: RoleBinding
-    - group: ""
-      kind: PersistentVolumeClaim

@@ -1,9 +1,17 @@
-# "PaaS" adımı: YALNIZCA GEREKİRSE uygulanır (runbook D2.4'teki kontrol "no" derse)
+# "PaaS" adımı: GEREKLİ. ArgoCD sync'inden ÖNCE uygulanır.
 #
-# Neden: Operator chart'ı flink.apache.org yetkileri olan bir Role açıyor. Kubernetes, bir Role'ü
-# yalnızca o yetkilere zaten sahip olan kimliğe oluşturtur. managed-by etiketinin verdiği yetki
-# Flink CRD'lerini kapsamıyorsa ArgoCD sync'te şu hatayı alır:
+# Neden: Kubernetes bir Role'ü yalnızca o Role'deki izinlere zaten sahip olan kimliğe oluşturtur
+# (RBAC escalation koruması). managed-by etiketi ArgoCD'ye namespace'te "admin" eşdeğeri verir.
+# Chart'ların Role'leri admin'de olmayan izinler içerdiği için bu Role olmadan sync şu hatayı alır:
 #   "attempting to grant RBAC permissions not currently held"
+#
+# Kurallar ve gerekçeleri (lab'da helm template + oc auth can-i + gerçek sync ile doğrulandı):
+#   1) flink.apache.org: Operator Role'ü 4 Flink CR'ı + /status + /finalizers içeriyor
+#   2) apps deployments, deployments/finalizers "*":
+#        - deployments/finalizers iki chart'ta da var, admin'de yok
+#        - CMF Role'ü bu kaynaklarda verbs: ["*"] kullanıyor; escalation kontrolü "*"ı yalnızca "*" ile kapsar
+#   3) core configmaps, pods "*": CMF Role'ü verbs: ["*"] kullanıyor (aynı sebep)
+# escalate/bind GEREKMİYOR.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -12,6 +20,12 @@ metadata:
 rules:
   - apiGroups: ["flink.apache.org"]
     resources: ["*"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete", "deletecollection"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "deployments/finalizers"]
+    verbs: ["*"]
+  - apiGroups: [""]
+    resources: ["configmaps", "pods"]
     verbs: ["*"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
