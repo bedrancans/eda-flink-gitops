@@ -29,3 +29,9 @@ spec:
   name: openshift-gitops-operator
   source: redhat-operators
   sourceNamespace: openshift-marketplace
+  # openshift-gitops namespace'indeki varsayılan (cluster çapında yetkili) ArgoCD açılmasın;
+  # yalnızca eda-gitops'taki namespace-scoped instance kullanılır.
+  config:
+    env:
+      - name: DISABLE_DEFAULT_ARGOCD_INSTANCE
+        value: "true"
