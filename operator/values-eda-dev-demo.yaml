@@ -2,3 +2,6 @@
 # watchNamespaces dolu olduğu için chart ClusterRole açmaz; Role/RoleBinding'ler yalnızca bu namespace'te.
 watchNamespaces:
   - eda-dev-demo
+operatorPod:
+  annotations:
+    demo/degisiklik: "1"
