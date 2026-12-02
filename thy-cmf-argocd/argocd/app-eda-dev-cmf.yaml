@@ -1,0 +1,33 @@
+# ArgoCD Application: CMF (eda-dev-cmf)
+# Ön koşullar (Git dışında, PaaS / elle):
+#   - cert-manager ve Flink operator PaaS tarafından kurulu; operator eda-dev-cmf'i izliyor
+#   - eda-dev-cmf'te CMF Secret'ları var
+#   - ArgoCD'nin eda-dev-cmf'teki ek Role'ü sync'ten ÖNCE verilmiş
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: eda-dev-cmf-cmf
+  namespace: eda-gitops
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: eda-dev-cmf
+  sources:
+    - repoURL: https://packages.confluent.io/helm
+      chart: confluent-manager-for-apache-flink
+      targetRevision: 2.5.0
+      helm:
+        releaseName: cmf
+        valueFiles:
+          - $values/thy-cmf-argocd/cmf/values-common.yaml
+          - $values/thy-cmf-argocd/cmf/values-eda-dev-cmf.yaml
+    - repoURL: https://github.com/bedrancans/eda-flink-gitops.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: eda-dev-cmf
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

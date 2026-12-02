@@ -1,0 +1,30 @@
+# ArgoCD AppProject: eda-dev-cmf (ArgoCD yalnızca CMF'i kurar; operator PaaS'ta)
+# Bir kez uygulanır (ArgoCD yöneticisi). Cluster seviyesinde hiçbir obje yok.
+# Namespace türleri başlangıç listesi; CMF'in gerçek tür listesi lab'da çıkarılınca daraltılacak.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: eda-dev-cmf
+  namespace: eda-gitops
+spec:
+  description: CMF (operator PaaS'ta, THY Model B)
+  sourceRepos:
+    - https://packages.confluent.io/helm
+    - https://github.com/bedrancans/eda-flink-gitops.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: eda-dev-cmf
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ServiceAccount
+    - group: ""
+      kind: ConfigMap
+    - group: rbac.authorization.k8s.io
+      kind: Role
+    - group: rbac.authorization.k8s.io
+      kind: RoleBinding
