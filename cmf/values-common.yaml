@@ -15,10 +15,10 @@ podSecurity:
     runAsUser: null
 
 encryption:
-  enabled: true
-  key:
-    kubernetesSecretName: cmf-encryption-key
-    kubernetesSecretProperty: encryption-key
+  enabled: false
+  #key:
+    #kubernetesSecretName: cmf-encryption-key
+    #kubernetesSecretProperty: encryption-key
 
 # Harici PostgreSQL kullanıldığı için pod içi disk (PVC) açılmaz
 persistence:
